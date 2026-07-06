@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ピコ1682の日替わり測り(はかり)おみくじ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2EEE2;
+    --paper-2:#E9E2D0;
+    --ink:#2B2B23;
+    --ink-soft:#5B5A4E;
+    --forest:#33503B;
+    --forest-deep:#233A29;
+    --amber:#C97B3D;
+    --gold:#A8791E;
+    --line:#c9c0a6;
+    --shadow: 0 20px 50px -20px rgba(43,43,35,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, #ffffffaa, transparent 60%),
+      var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(43,43,35,0.055) 1px, transparent 1px),
+      radial-gradient(ellipse 900px 500px at 50% -10%, #ffffffaa, transparent 60%),
+      linear-gradient(var(--paper), var(--paper));
+    background-size: 14px 14px, auto, auto;
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 32px 16px 60px;
+  }
+  .brand{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-bottom: 18px;
+    text-align:center;
+  }
+  .brand .mark{
+    font-family:'Shippori Mincho', serif;
+    font-size:13px;
+    letter-spacing:0.35em;
+    color:var(--forest);
+    margin-bottom:6px;
+  }
+  .brand h1{
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:22px;
+    line-height:1.5;
+    margin:0;
+  }
+  .brand .tagline{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:6px;
+    letter-spacing:0.05em;
+  }
+
+  .stage{
+    position:relative;
+    width:220px;
+    height:220px;
+    margin: 18px 0 22px;
+  }
+  .ring{
+    position:absolute; inset:0;
+    border-radius:50%;
+    background: conic-gradient(from 0deg, var(--forest) 0 8deg, transparent 8deg 45deg);
+    opacity:0.9;
+  }
+  .ring, .ring::before{ transform-origin:50% 50%; }
+  .compass{
+    position:absolute;
+    inset:14px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #fbf9f1, #e7e0cd 60%, #d8cfb4 100%);
+    box-shadow: inset 0 2px 6px rgba(255,255,255,0.6), inset 0 -10px 18px rgba(43,43,35,0.12), 0 12px 30px -14px rgba(43,43,35,0.4);
+    border: 2px solid var(--line);
+  }
+  .compass::before{
+    content:"N";
+    position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    font-family:'Shippori Mincho',serif; font-size:11px; color:var(--forest-deep); font-weight:700;
+  }
+  .compass .ticks{
+    position:absolute; inset:0;
+  }
+  .tick{
+    position:absolute; left:50%; top:6px; width:1px; height:10px;
+    background:var(--ink-soft); opacity:0.5;
+    transform-origin: 50% 94px;
+  }
+  .needle{
+    position:absolute;
+    left:50%; top:50%;
+    width:4px; height:78px;
+    margin-left:-2px; margin-top:-78px;
+    transform-origin: 50% 100%;
+    transform: rotate(0deg);
+    transition: transform 2.4s cubic-bezier(.2,.9,.15,1.02);
+  }
+  .needle .n{
+    position:absolute; top:0; left:0; width:100%; height:56%;
+    background: linear-gradient(var(--amber), #a85c22);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  }
+  .needle .s{
+    position:absolute; bottom:0; left:0; width:100%; height:44%;
+    background: linear-gradient(#8f8b78, #5b5a4e);
+    clip-path: polygon(50% 100%, 100% 0%, 0% 0%);
+  }
+  .pivot{
+    position:absolute; left:50%; top:50%; width:14px; height:14px;
+    margin-left:-7px; margin-top:-7px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #f4efe2, var(--gold));
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    border: 1px solid #8a6a1f;
+  }
+
+  .draw-btn{
+    appearance:none; border:none; cursor:pointer;
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0.15em;
+    color:#fbf9f1;
+    background: linear-gradient(180deg, var(--forest), var(--forest-deep));
+    padding: 14px 38px;
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .draw-btn:active{ transform: translateY(2px) scale(0.98); box-shadow:0 8px 18px -10px rgba(43,43,35,0.4); }
+  .draw-btn:disabled{ opacity:0.55; cursor:default; }
+
+  .card{
+    width:100%;
+    max-width:340px;
+    margin-top:26px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 26px 22px 22px;
+    opacity:0;
+    transform: translateY(14px);
+    transition: opacity .5s ease, transform .5s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .card.show{ opacity:1; transform:translateY(0); }
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:5px;
+    background: linear-gradient(90deg, var(--forest), var(--amber), var(--gold));
+  }
+  .rank-row{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .rank{
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:30px;
+    color:var(--forest-deep);
+  }
+  .rank.bad{ color:#7a5230; }
+  .date{
+    font-size:11px; color:var(--ink-soft); letter-spacing:0.05em;
+  }
+  .fortune-text{
+    font-size:15px;
+    line-height:1.85;
+    margin-bottom:16px;
+  }
+  .sub-fortunes{
+    display:flex;
+    gap:10px;
+    margin-bottom:4px;
+  }
+  .sub-card{
+    flex:1;
+    background: rgba(255,255,255,0.5);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .sub-card .label{
+    font-family:'Shippori Mincho', serif;
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:4px;
+    margin-bottom:4px;
+  }
+  .sub-card .label .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--forest);
+    display:inline-block;
+  }
+  .sub-card.love .label .dot{ background:var(--amber); }
+  .sub-card .body{
+    font-size:12.5px;
+    line-height:1.65;
+  }
+  .divider{
+    border:none; border-top:1px dashed var(--line);
+    margin: 16px 0;
+  }
+  .asset-hint{
+    font-size:12px;
+    color:var(--forest-deep);
+    background: rgba(51,80,59,0.08);
+    border-left:3px solid var(--forest);
+    padding:10px 12px;
+    border-radius:6px;
+    line-height:1.7;
+  }
+  .asset-hint b{
+    font-family:'Shippori Mincho', serif;
+    font-size:11px;
+    letter-spacing:0.1em;
+  }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+  }
+  .share-btn{
+    flex:1;
+    appearance:none; border:1px solid var(--ink); cursor:pointer;
+    background:var(--ink); color:var(--paper);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    padding:11px 10px;
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    transition: opacity .15s ease;
+  }
+  .share-btn:active{ opacity:0.75; }
+  .again-btn{
+    flex:1;
+    appearance:none; cursor:pointer;
+    background:transparent; color:var(--ink);
+    border:1px solid var(--line);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    padding:11px 10px;
+    border-radius:10px;
+  }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--paper);
+    padding:10px 18px; border-radius:999px; font-size:12px;
+    opacity:0; transition: opacity .25s ease, transform .25s ease;
+    pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  footer{
+    margin-top:36px;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-align:center;
+    letter-spacing:0.05em;
+  }
+  footer a{ color:var(--forest); text-decoration:none; border-bottom:1px solid var(--forest); }
+
+  @media (prefers-reduced-motion: reduce){
+    .needle{ transition: none; }
+    .card{ transition: none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="brand">
+    <div class="mark">ピコ1682</div>
+    <h1>今日の方位、<br>今日の運勢。</h1>
+    <div class="tagline">旅を測る、資産を測る。</div>
+  </div>
+
+  <div class="stage">
+    <div class="ring"></div>
+    <div class="compass">
+      <div class="ticks" id="ticks"></div>
+      <div class="needle" id="needle">
+        <div class="n"></div>
+        <div class="s"></div>
+      </div>
+      <div class="pivot"></div>
+    </div>
+  </div>
+
+  <button class="draw-btn" id="drawBtn">おみくじを引く</button>
+
+  <div class="card" id="card">
+    <div class="rank-row">
+      <div class="rank" id="rankText">大吉</div>
+      <div class="date" id="dateText"></div>
+    </div>
+    <div class="fortune-text" id="fortuneText"></div>
+    <div class="sub-fortunes">
+      <div class="sub-card work">
+        <div class="label"><span class="dot"></span>仕事運</div>
+        <div class="body" id="workText"></div>
+      </div>
+      <div class="sub-card love">
+        <div class="label"><span class="dot"></span>恋愛運</div>
+        <div class="body" id="loveText"></div>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="asset-hint">
+      <b>今日のひとこと</b><br>
+      <span id="hintText"></span>
+    </div>
+    <div class="actions">
+      <button class="share-btn" id="shareBtn">𝕏 でシェア</button>
+      <button class="again-btn" id="againBtn">もう一度</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">コピーしました</div>
+
+  <footer>
+    ピコ1682 — 測量士のリアル × キャンパー旅 × 資産形成<br>
+    毎朝のニュースまとめと一緒に、今日の一枚をどうぞ。
+  </footer>
+
+<script>
+// 目盛り生成
+const ticksEl = document.getElementById('ticks');
+for(let i=0;i<24;i++){
+  const t = document.createElement('div');
+  t.className='tick';
+  t.style.transform = `rotate(${i*15}deg)`;
+  ticksEl.appendChild(t);
+}
+
+const RESULTS = [
+  // 大吉
+  {rank:"大吉", bad:false,
+    text:"迷わず一直線に進める日。やりたかったことは、今日動くのが正解。",
+    work:"提案や相談ごとは、今日出すと通りやすい。勢いに乗って。",
+    love:"素直な気持ちがそのまま伝わる日。連絡してみて。",
+    hint:"入金予定のあるNISA枠、今日決めてしまうと吉。勢いを逃さないで。"},
+  {rank:"大吉", bad:false,
+    text:"すべてが味方する日。声をかけられたら、まず受けてみて。",
+    work:"周りからの評価が上がるタイミング。手を挙げるなら今日。",
+    love:"出会いも進展も動きやすい。誘いには乗ってみて。",
+    hint:"高配当株のウォッチリスト、久しぶりに見直すタイミング。"},
+  {rank:"大吉", bad:false,
+    text:"物事がすっと決まる一日。迷いが少なく、判断が冴える。",
+    work:"チームの意見がまとまりやすい日。会議は今日がベスト。",
+    love:"パートナーとの会話が弾む。ふたりの時間を大切に。",
+    hint:"家計の固定費、1つだけ見直すなら今日。惰性の契約はないか確認を。"},
+  {rank:"大吉", bad:false,
+    text:"見通しが良く、長期の計画ほど進めやすい日。",
+    work:"半年先を見据えた動きが吉。種まきのつもりで進めて。",
+    love:"将来の話をするのに向いている日。焦らず自然体で。",
+    hint:"iDeCoやNISAの積立設定、増額を検討するのに向いている日。"},
+  // 中吉
+  {rank:"中吉", bad:false,
+    text:"急がず、いつも通りのペースが結局は一番早い日。",
+    work:"地道な作業ほど評価される日。丁寧さがものを言う。",
+    love:"派手さより安心感。いつも通りの優しさが伝わる。",
+    hint:"含み益の銘柄、今日は動かさず「見るだけ」で十分。"},
+  {rank:"中吉", bad:false,
+    text:"小さなズレは気にしなくていい日。8割の完成度で次に進めよう。",
+    work:"完璧を求めすぎず、まず出してみるのが吉。",
+    love:"多少のすれ違いも笑って流せる余裕がある日。",
+    hint:"サブスクの棚卸し、ひとつだけチェックしてみて。"},
+  {rank:"中吉", bad:false,
+    text:"いつも通りが一番の運。無理に動かさなくて大丈夫。",
+    work:"新しいことより、今ある仕事を丁寧に仕上げる日。",
+    love:"何気ない会話が、実は一番の栄養になる日。",
+    hint:"今日は「増やす」より「記録する」日。家計簿を1行つけるだけでOK。"},
+  {rank:"中吉", bad:false,
+    text:"下調べしてから決める、がうまくいく日。焦らず一歩ずつ。",
+    work:"根回しが効く日。先に一声かけておくとスムーズ。",
+    love:"相手の様子を見てから動くと、いい流れになる。",
+    hint:"車両ローンや住宅ローン、残り年数をふと確認したくなるかも。"},
+  // 小吉
+  {rank:"小吉", bad:false,
+    text:"曇りのち晴れ。午前より午後の方が調子が上がる日。",
+    work:"朝は静かに、午後から動き出すとうまくいく。",
+    love:"最初はぎこちなくても、後半で距離が縮まる。",
+    hint:"少額から試す副業アイデア、メモしておくと後で効いてくる。"},
+  {rank:"小吉", bad:false,
+    text:"前提を疑ってみたくなる日。それは悪いことじゃない。",
+    work:"やり方を変えてみると、意外とうまくいくかも。",
+    love:"当たり前だと思っていたことを、少し見直すタイミング。",
+    hint:"ポートフォリオの配分比率、ざっくり見直すのに向いている。"},
+  {rank:"小吉", bad:false,
+    text:"小さな寄り道が、意外な発見につながる日。",
+    work:"雑談から思わぬヒントが得られるかも。",
+    love:"予定外の時間が、いい思い出になる日。",
+    hint:"ジュニアNISA、子どもの分もたまにはチェックしてあげて。"},
+  // 吉
+  {rank:"吉", bad:false,
+    text:"平常運転で問題なし。淡々とこなすのが今日の最適解。",
+    work:"目立たなくていい日。淡々と積み上げよう。",
+    love:"特別なことをしなくても、関係は安定している。",
+    hint:"支出の記録だけ、忘れずにつけておこう。"},
+  {rank:"吉", bad:false,
+    text:"地道な積み重ねがものを言う日。焦らずいこう。",
+    work:"コツコツやってきたことが、静かに実を結び始める。",
+    love:"急がなくて大丈夫。信頼はゆっくり育つもの。",
+    hint:"積立額はそのままでOK。継続こそが今日の運。"},
+  {rank:"吉", bad:false,
+    text:"周りとの連携がスムーズにいく日。持ちつ持たれつを大切に。",
+    work:"人にお願いすることを、遠慮しなくていい日。",
+    love:"素直に頼ったほうが、うまくいく日。",
+    hint:"来月の予算、ざっくりでいいので頭の中で組んでおくと安心。"},
+  // 末吉
+  {rank:"末吉", bad:false,
+    text:"今日は種まきの日。芽が出るのはもう少し先でいい。",
+    work:"すぐ結果を求めず、仕込みに徹するといい日。",
+    love:"焦って進めず、今の距離感を大切にして。",
+    hint:"投資の勉強、本を1ページだけでも読んでおくと後で効く。"},
+  {rank:"末吉", bad:false,
+    text:"視界がぼんやりしている日。無理に見通そうとせず、近くの一歩を大切に。",
+    work:"大きな決断は明日以降に。今日は情報収集だけで十分。",
+    love:"答えを急がなくていい。少し様子を見てみよう。",
+    hint:"大きな決断は明日以降に。今日は情報収集だけで十分。"},
+  // 凶
+  {rank:"凶", bad:true,
+    text:"焦って決めると、あとでやり直しになりやすい日。",
+    work:"大事な決断は持ち越して。今日は確認作業に徹しよう。",
+    love:"感情的な発言は控えめに。一晩置いてから伝えて。",
+    hint:"衝動買い・衝動売りは封印。今日は「動かない」が最善の一手。"},
+  {rank:"凶", bad:true,
+    text:"気持ちがぶれやすい日。大事な判断は持ち越しで。",
+    work:"新しい話に飛びつかず、いったん保留にしよう。",
+    love:"すれ違いが起きやすい日。言葉を選んで伝えよう。",
+    hint:"レバレッジ商品や短期売買は、今日はいったんお休みで。"},
+  {rank:"凶", bad:true,
+    text:"足元が緩みやすい日。急ぎの用事ほど、確認をもう一度。",
+    work:"うっかりミスに注意。ダブルチェックを忘れずに。",
+    love:"すれ違いより、まず自分の体調と機嫌を整えて。",
+    hint:"固定費の見直しより、まずは今日を無事に終えることを優先して。"},
+];
+
+let currentResult = null;
+
+const needle = document.getElementById('needle');
+const card = document.getElementById('card');
+const drawBtn = document.getElementById('drawBtn');
+const againBtn = document.getElementById('againBtn');
+const shareBtn = document.getElementById('shareBtn');
+const toast = document.getElementById('toast');
+
+let currentAngle = 0;
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(()=> toast.classList.remove('show'), 1600);
+}
+
+function drawOmikuji(){
+  drawBtn.disabled = true;
+  card.classList.remove('show');
+
+  const spins = 4 + Math.floor(Math.random()*3); // 4-6周
+  const finalDeg = Math.floor(Math.random()*360);
+  currentAngle += spins*360 + (finalDeg - (currentAngle % 360));
+  needle.style.transform = `rotate(${currentAngle}deg)`;
+
+  const result = RESULTS[Math.floor(Math.random()*RESULTS.length)];
+  currentResult = result;
+
+  setTimeout(()=>{
+    const rankEl = document.getElementById('rankText');
+    rankEl.textContent = result.rank;
+    rankEl.className = 'rank' + (result.bad ? ' bad' : '');
+    document.getElementById('fortuneText').textContent = result.text;
+    document.getElementById('workText').textContent = result.work;
+    document.getElementById('loveText').textContent = result.love;
+    document.getElementById('hintText').textContent = result.hint;
+
+    const today = new Date();
+    const dateStr = `${today.getMonth()+1}/${today.getDate()}`;
+    document.getElementById('dateText').textContent = dateStr + 'の運勢';
+
+    card.classList.add('show');
+    drawBtn.disabled = false;
+  }, 2500);
+}
+
+drawBtn.addEventListener('click', drawOmikuji);
+againBtn.addEventListener('click', drawOmikuji);
+
+shareBtn.addEventListener('click', async ()=>{
+  if(!currentResult) return;
+  const today = new Date();
+  const dateStr = `${today.getMonth()+1}/${today.getDate()}`;
+  const text = `【${dateStr}のおみくじ】${currentResult.rank}\n${currentResult.text}\n\n仕事運:${currentResult.work}\n恋愛運:${currentResult.love}\n\n今日のひとこと:${currentResult.hint}\n\n#ピコ1682 #朝のニュースまとめ #おみくじ`;
+
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast('コピーしました。Xに貼り付けてね');
+  }catch(e){
+    showToast('コピーできませんでした');
+  }
+
+  const intentUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
+  window.open(intentUrl, '_blank');
+});
+
+// 初回オート実行はしない(ユーザーが「針を振る」を押す体験を大事にする)
+</script>
+
+</body>
+</html>
