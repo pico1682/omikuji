@@ -3,7 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ピコ1682の日替わり測り(はかり)おみくじ</title>
+<title>ピコ1682の日替わりおみくじ</title>
+<meta name="description" content="仕事運・恋愛運・資産のひとことまで出る、ゆるいおみくじアプリ。毎日引いて今日の運勢をチェック。">
+
+<!-- OGP / X（Twitter）カード用 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="ピコ1682の日替わりおみくじ">
+<meta property="og:description" content="仕事運・恋愛運・資産のひとことまで出る、ゆるいおみくじアプリ。毎日引いて今日の運勢をチェック。">
+<meta property="og:url" content="https://pico1682.github.io/omikuji/">
+<meta property="og:image" content="https://pico1682.github.io/omikuji/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ピコ1682の日替わりおみくじ">
+<meta name="twitter:description" content="仕事運・恋愛運・資産のひとことまで出る、ゆるいおみくじアプリ。">
+<meta name="twitter:image" content="https://pico1682.github.io/omikuji/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -336,6 +348,7 @@
       <button class="share-btn" id="shareBtn">𝕏 でシェア</button>
       <button class="again-btn" id="againBtn">もう一度</button>
     </div>
+    <div id="fallbackText" style="display:none; margin-top:12px; font-size:12px; line-height:1.7; background:#fff; border:1px dashed var(--line); border-radius:8px; padding:10px; -webkit-user-select:all; user-select:all; white-space:pre-wrap;"></div>
   </div>
 
   <div class="toast" id="toast">コピーしました</div>
@@ -515,15 +528,23 @@ shareBtn.addEventListener('click', async ()=>{
   const dateStr = `${today.getMonth()+1}/${today.getDate()}`;
   const text = `【${dateStr}のおみくじ】${currentResult.rank}\n${currentResult.text}\n\n仕事運:${currentResult.work}\n恋愛運:${currentResult.love}\n\n今日のひとこと:${currentResult.hint}\n\n#ピコ1682 #朝のニュースまとめ #おみくじ`;
 
+  let copied = false;
   try{
     await navigator.clipboard.writeText(text);
-    showToast('コピーしました。Xに貼り付けてね');
+    copied = true;
   }catch(e){
-    showToast('コピーできませんでした');
+    copied = false;
   }
 
-  const intentUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
-  window.open(intentUrl, '_blank');
+  if(copied){
+    showToast('コピーしました。Xアプリに貼り付けてね');
+  }else{
+    // クリップボードが使えない環境向けのフォールバック:テキストを選択状態で表示
+    showToast('コピーできませんでした。下の文章を長押しでコピーしてね');
+    const fallback = document.getElementById('fallbackText');
+    fallback.textContent = text;
+    fallback.style.display = 'block';
+  }
 });
 
 // 初回オート実行はしない(ユーザーが「針を振る」を押す体験を大事にする)
